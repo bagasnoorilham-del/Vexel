@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="vexel_cache" path="." />
+    <files-path name="vexel_files" path="." />
+    <external-path name="external_movies" path="Movies/Vexel" />
+</paths>

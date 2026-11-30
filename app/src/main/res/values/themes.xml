@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VEXEL" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/vexel_bg</item>
+        <item name="android:statusBarColor">@color/vexel_bg</item>
+        <item name="android:navigationBarColor">@color/vexel_bg</item>
+    </style>
+
+    <color name="vexel_bg">#0D0D0F</color>
+</resources>
