@@ -79,8 +79,8 @@ class VexelVideoExporter(private val context: Context) {
             outHeight = encoderPair.second.second
             outFps = encoderPair.second.second
 
-            val inputSurface = videoEncoder.createInputSurface()
-            videoEncoder.start()
+            val inputSurface = videoEncoder?.createInputSurface()
+            videoEncoder?.start()
 
             eglCore = EglCore()
             encoderSurface = eglCore.createWindowSurface(inputSurface)
@@ -183,7 +183,7 @@ class VexelVideoExporter(private val context: Context) {
                 return@withContext ExportResult.Cancelled
             }
 
-            videoEncoder.signalEndOfInputStream()
+            videoEncoder?.signalEndOfInputStream()
             videoTrackIndex = drainVideoEncoder(
                 encoder = videoEncoder,
                 bufferInfo = videoBufferInfo,
@@ -209,7 +209,7 @@ class VexelVideoExporter(private val context: Context) {
 
             // Ensure muxer started if audio was empty
             if (!muxerStarted && videoTrackIndex >= 0) {
-                muxer.start()
+                muxer?.start()
                 muxerStarted = true
             }
 
@@ -220,14 +220,14 @@ class VexelVideoExporter(private val context: Context) {
             eglCore.release()
             eglCore = null
 
-            videoEncoder.stop()
-            videoEncoder.release()
+            videoEncoder?.stop()
+            videoEncoder?.release()
             videoEncoder = null
 
             if (muxerStarted) {
-                muxer.stop()
+                muxer?.stop()
             }
-            muxer.release()
+            muxer?.release()
             muxer = null
 
             val savedUri = saveMp4ToMoviesVexel(tempFile, fileName)
@@ -415,9 +415,9 @@ class VexelVideoExporter(private val context: Context) {
                 if (!endOfStream) break
             } else if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                 if (trackIndex < 0) {
-                    trackIndex = muxer.addTrack(encoder.outputFormat)
+                    trackIndex = muxer?.addTrack(encoder.outputFormat)
                     if (allowStartMuxer) {
-                        muxer.start()
+                        muxer?.start()
                         onMuxerStarted()
                     }
                 }
@@ -429,7 +429,7 @@ class VexelVideoExporter(private val context: Context) {
                 ) {
                     encodedData.position(bufferInfo.offset)
                     encodedData.limit(bufferInfo.offset + bufferInfo.size)
-                    muxer.writeSampleData(trackIndex, encodedData, bufferInfo)
+                    muxer?.writeSampleData(trackIndex, encodedData, bufferInfo)
                 }
                 encoder.releaseOutputBuffer(outIdx, false)
                 if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break
@@ -559,9 +559,9 @@ class VexelVideoExporter(private val context: Context) {
                 val encOutIdx = encoder.dequeueOutputBuffer(encInfo, 5_000L)
                 if (encOutIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     if (audioTrackIndex < 0) {
-                        audioTrackIndex = muxer.addTrack(encoder.outputFormat)
+                        audioTrackIndex = muxer?.addTrack(encoder.outputFormat)
                         if (waitForVideoTrackReady() && !muxerStarted) {
-                            muxer.start()
+                            muxer?.start()
                             muxerStarted = true
                             onMuxerStart()
                         }
@@ -574,7 +574,7 @@ class VexelVideoExporter(private val context: Context) {
                     ) {
                         outBuf.position(encInfo.offset)
                         outBuf.limit(encInfo.offset + encInfo.size)
-                        muxer.writeSampleData(audioTrackIndex, outBuf, encInfo)
+                        muxer?.writeSampleData(audioTrackIndex, outBuf, encInfo)
                     }
                     encoder.releaseOutputBuffer(encOutIdx, false)
                     if ((encInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
